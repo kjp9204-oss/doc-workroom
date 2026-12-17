@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>문서 작업방</title>
+<link rel="icon" href="https://kjp9204-oss.github.io/ControlmyLife/assets/favicon.svg">
+<style>
+@font-face{font-family:Pretendard;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Pretendard;src:url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/woff2/Pretendard-Bold.woff2) format("woff2");font-weight:700}
+:root{--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--text:#f2f2f2;--sub:#9a9a9a;--red:#d90b13}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,system-ui,sans-serif;line-height:1.6}
+header{padding:48px 24px 24px;max-width:960px;margin:0 auto;border-bottom:1px solid var(--line)}
+header small{letter-spacing:.2em;color:var(--sub);font-size:12px}
+h1{margin:6px 0 4px;font-size:34px}
+header p{margin:0;color:var(--sub)}
+main{max-width:960px;margin:0 auto;padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card .num{color:var(--red);font-weight:700;font-size:13px;letter-spacing:.1em}
+.card h2{margin:0;font-size:20px}
+.card p{margin:0;color:var(--sub);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+a.btn{display:inline-block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+a.btn.main{background:var(--red);border-color:var(--red)}
+a.btn:hover{border-color:var(--red)}
+span.wait{padding:8px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--sub);font-size:14px}
+.tag{font-size:12px;color:var(--sub)}
+section.note{max-width:960px;margin:0 auto;padding:0 24px 48px;color:var(--sub);font-size:14px}
+section.note h3{color:var(--text);font-size:16px}
+code{background:#1f1f1f;padding:2px 6px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <small>JAEPIL · DOC WORKROOM</small>
+  <h1>문서 작업방</h1>
+  <p>김재필 작업 도구 바로 가기. 들어가는 곳은 각자 로그인으로 막혀 있습니다.</p>
+</header>
+<main>
+  <div class="card">
+    <div class="num">01</div>
+    <h2>블로그 작업실</h2>
+    <p>Control My Life 문화리뷰 · 물리치료사 김재필(AON 의료글) 원고, 검수, 네이버용 복사.</p>
+    <span class="tag">구글 로그인 필요</span>
+    <div class="btns">
+      <a class="btn main" href="https://script.google.com/macros/s/AKfycbzmQahYxMuR9Ax4WivTZL6vsodmR2JN3H6JSjBaqq0qVePGHPY1DX9DjWOvJ1kVAuee/exec" target="_blank" rel="noopener">작업실 열기</a>
+      <a class="btn" href="https://github.com/kjp9204-oss/blog-workroom" target="_blank" rel="noopener">저장소</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="num">02</div>
+    <h2>개인 차트</h2>
+    <p>PNP 선수·개인 고객 차트. 통증 → 기여요인 → 평가 → 운동계획 → 운동 일지·재평가.</p>
+    <span class="tag">재필님 계정만 열림</span>
+    <div class="btns">
+      <span class="wait">웹앱 주소 받는 중</span>
+      <a class="btn" href="https://github.com/kjp9204-oss/jaepil-chart" target="_blank" rel="noopener">저장소</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="num">03</div>
+    <h2>차트 대시보드</h2>
+    <p>개인 차트 기록으로 통증 변화·중량·추정 1RM·수업 기록을 보는 화면. 지금은 가상 고객 화면만 있고 차트와 연결 전입니다.</p>
+    <span class="tag">개인 차트와 연결 예정</span>
+    <div class="btns">
+      <span class="wait">연결 전</span>
+      <a class="btn" href="https://github.com/kjp9204-oss/jaepil-chart-dashboard" target="_blank" rel="noopener">저장소</a>
+    </div>
+  </div>
+</main>
+<section class="note">
+  <h3>사진 첨부</h3>
+  <p>이 저장소의 <code>img/</code> 폴더에 사진을 올리면 아래 주소로 바로 붙여 쓸 수 있습니다.<br>
+  <code>https://kjp9204-oss.github.io/doc-workroom/img/파일이름.jpg</code></p>
+  <p>공개 저장소입니다. 환자·회원·선수 사진, 건강정보, 계정·비밀번호는 올리지 않습니다.</p>
+</section>
+</body>
+</html>
