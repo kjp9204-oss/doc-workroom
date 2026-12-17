@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{--bg:#0b0b0d;--card:#151518;--line:#2c2c31;--text:#f5f5f3;--sub:#a3a3ab;--red:#d90b13;--ok:#3fb27f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.6}
+header{max-width:1100px;margin:0 auto;padding:28px 20px 14px;border-bottom:2px solid var(--text);display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+header small{letter-spacing:.2em;color:var(--sub);font-size:12px}
+h1{margin:2px 0 0;font-size:30px;font-weight:900;letter-spacing:-1px}
+header .sub{font-family:"Noto Serif KR",serif;color:var(--sub);font-size:14px}
+nav.tabs{max-width:1100px;margin:0 auto;padding:12px 20px 0;display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{background:none;border:1px solid var(--line);color:var(--text);padding:8px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+nav.tabs button.on{background:var(--red);border-color:var(--red)}
+main{max-width:1100px;margin:0 auto;padding:16px 20px 60px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:#1d1d21;border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--red)}
+.btn.main{background:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],textarea{width:100%;background:#0f0f12;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{min-height:80px;resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.card h2{margin:0;font-size:18px;word-break:break-all}
+.meta{color:var(--sub);font-size:13px}
+.badge{display:inline-block;background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:1px 8px;margin-left:6px;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+iframe.pv{width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;margin-top:12px;background:#fff}
+.req{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.req .st{font-weight:700}
+.req .st.wait{color:#ffb020}.req .st.done{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ph img{width:100%;height:150px;object-fit:cover;display:block;background:#222}
+.ph div{padding:8px;font-size:12px;word-break:break-all}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--sub);margin-bottom:14px}
+.drop.over{border-color:var(--red);color:var(--text)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:8px;font-weight:700;display:none;z-index:9}
+.empty{color:var(--sub);padding:30px;text-align:center}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div><small>JAEPIL · DOC WORKROOM</small><h1>문서 작업실</h1></div>
+  <div class="sub">문서를 올리고, 고치고, 사진을 붙이는 곳 · 재필님 계정만 열림</div>
+</header>
+<nav class="tabs">
+  <button data-tab="docs" class="on">문서</button>
+  <button data-tab="photos">사진</button>
+  <button data-tab="reqs">수정 요청</button>
+  <a class="btn" style="margin-left:auto" href="https://kjp9204-oss.github.io/doc-workroom/" target="_blank">문서 작업방 메뉴</a>
+</nav>
+<main>
+  <section id="docs">
+    <div class="drop" id="dropDocs">Word·PDF·한글 파일을 여기로 끌어 놓거나 <label class="btn">파일 고르기<input type="file" id="fileDocs" multiple hidden></label> (25MB까지)</div>
+    <div class="bar">
+      <input type="text" id="newTitle" placeholder="새 Google 문서 이름" style="max-width:320px">
+      <button class="btn" id="btnNew">새 문서 만들기</button>
+      <button class="btn" id="btnReloadDocs">새로고침</button>
+      <span class="meta" id="folderLink"></span>
+    </div>
+    <div id="docList"><div class="empty">불러오는 중…</div></div>
+  </section>
+  <section id="photos" class="hide">
+    <div class="drop" id="dropPhotos">사진을 여기로 끌어 놓거나 <label class="btn">사진 고르기<input type="file" id="filePhotos" accept="image/*" multiple hidden></label></div>
+    <p class="meta">사진은 재필님 구글 드라이브 「문서 작업방/사진」에만 저장됩니다(공개 아님). 환자·회원·선수 사진은 올리지 않습니다.</p>
+    <div class="grid" id="photoList"><div class="empty">불러오는 중…</div></div>
+  </section>
+  <section id="reqs" class="hide">
+    <div class="bar"><button class="btn" id="btnReloadReqs">새로고침</button><span class="meta" id="sheetLink"></span></div>
+    <div id="reqList"><div class="empty">불러오는 중…</div></div>
+  </section>
+</main>
+<div id="toast"></div>
+<script>
+var docs = [];
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},2600);}
+function call(fn){var args=[].slice.call(arguments,1);return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){toast('오류: '+(e&&e.message||e));no(e);});r[fn].apply(r,args);});}
+function kb(n){return n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';}
+
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('nav.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+  ['docs','photos','reqs'].forEach(function(id){$(id).classList.toggle('hide',id!==b.dataset.tab);});
+  if(b.dataset.tab==='photos')loadPhotos(); if(b.dataset.tab==='reqs')loadReqs();
+};});
+
+function loadDocs(){
+  return call('listDocs').then(function(list){docs=list;renderDocs();});
+}
+function renderDocs(){
+  if(!docs.length){$('docList').innerHTML='<div class="empty">아직 문서가 없습니다. 위에서 파일을 올려 주세요.</div>';return;}
+  $('docList').innerHTML=docs.map(function(d,i){
+    return '<div class="card" id="doc-'+i+'"><h2>'+esc(d.name)+(d.open_requests?'<span class="badge">요청 '+d.open_requests+'</span>':'')+'</h2>'+
+      '<div class="meta">수정 '+esc(d.updated)+(d.size?' · '+kb(d.size):'')+'</div>'+
+      '<div class="row">'+
+        '<button class="btn" onclick="togglePv('+i+')">미리보기</button>'+
+        (d.edit?'<a class="btn main" href="'+esc(d.edit)+'" target="_blank">고치기 (Google 문서)</a>':'')+
+        '<a class="btn" href="'+esc(d.download)+'" target="_blank">내려받기</a>'+
+        (d.pdf?'<a class="btn" href="'+esc(d.pdf)+'" target="_blank">PDF로 받기</a>':'')+
+        '<a class="btn" href="'+esc(d.open)+'" target="_blank">드라이브에서 열기</a>'+
+        '<button class="btn" onclick="toggleReq('+i+')">수정 요청</button>'+
+      '</div>'+
+      '<div class="pvbox"></div>'+
+      '<div class="reqbox hide"><textarea placeholder="고칠 점을 적어 주세요. 예) 제3조 둘째 줄 「…」를 「…」로"></textarea>'+
+        '<div class="row"><button class="btn main" onclick="sendReq('+i+')">요청 남기기</button></div><div class="reqs"></div></div>'+
+    '</div>';
+  }).join('');
+}
+function togglePv(i){var box=document.querySelector('#doc-'+i+' .pvbox');if(box.innerHTML){box.innerHTML='';return;}box.innerHTML='<iframe class="pv" src="'+docs[i].preview+'" allow="autoplay"></iframe>';}
+function toggleReq(i){var box=document.querySelector('#doc-'+i+' .reqbox');box.classList.toggle('hide');if(!box.classList.contains('hide'))call('listRequests',docs[i].id).then(function(r){showReqs(i,r);});}
+function showReqs(i,list){document.querySelector('#doc-'+i+' .reqs').innerHTML=list.map(reqHtml).join('')||'<div class="meta" style="margin-top:8px">이 문서에 남긴 요청이 없습니다.</div>';}
+function sendReq(i){var ta=document.querySelector('#doc-'+i+' textarea');var t=ta.value.trim();if(!t){toast('요청 내용을 적어 주세요');return;}
+  call('addRequest',docs[i].id,docs[i].name,t).then(function(r){ta.value='';showReqs(i,r);toast('요청을 남겼습니다');docs[i].open_requests=(docs[i].open_requests||0)+1;});}
+function reqHtml(r){var done=r.status==='완료';return '<div class="req"><span class="st '+(done?'done':'wait')+'">'+esc(r.status||'대기')+'</span> · <span class="meta">'+esc(r.at)+' · '+esc(r.docName)+'</span><div>'+esc(r.text).replace(/\n/g,'<br>')+'</div>'+
+  (r.memo?'<div class="meta">처리 메모: '+esc(r.memo)+'</div>':'')+
+  '<div class="row"><button class="btn" onclick="setSt('+r.row+',\''+(done?'대기':'완료')+'\')">'+(done?'다시 대기로':'완료로 표시')+'</button></div></div>';}
+function setSt(row,st){call('setRequestStatus',row,st).then(function(){toast(st+'(으)로 바꿨습니다');loadReqs();loadDocs();});}
+function loadReqs(){return call('listRequests','').then(function(list){$('reqList').innerHTML=list.map(reqHtml).join('')||'<div class="empty">요청이 없습니다.</div>';});}
+function loadPhotos(){return call('listPhotos').then(function(list){$('photoList').innerHTML=list.map(function(p){return '<div class="ph"><a href="'+esc(p.open)+'" target="_blank"><img loading="lazy" src="'+esc(p.thumb)+'" alt="'+esc(p.name)+'"></a><div>'+esc(p.name)+'<br><span class="meta">'+esc(p.updated)+'</span></div></div>';}).join('')||'<div class="empty">사진이 없습니다.</div>';});}
+
+function readB64(file){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1]);};r.onerror=no;r.readAsDataURL(file);});}
+function sendFiles(kind,files){
+  files=[].slice.call(files||[]);if(!files.length)return;
+  var big=files.filter(function(f){return f.size>25*1024*1024;});if(big.length){toast('25MB보다 큰 파일은 올릴 수 없습니다');return;}
+  toast(files.length+'개 올리는 중…');
+  files.reduce(function(p,f){return p.then(function(){return readB64(f).then(function(b){return call('upload',kind,f.name,f.type,b);});});},Promise.resolve())
+    .then(function(){toast('올렸습니다');return kind==='photo'?loadPhotos():loadDocs();});
+}
+function wireDrop(el,input,kind){
+  input.onchange=function(){sendFiles(kind,input.files);input.value='';};
+  el.ondragover=function(e){e.preventDefault();el.classList.add('over');};
+  el.ondragleave=function(){el.classList.remove('over');};
+  el.ondrop=function(e){e.preventDefault();el.classList.remove('over');sendFiles(kind,e.dataTransfer.files);};
+}
+wireDrop($('dropDocs'),$('fileDocs'),'doc');
+wireDrop($('dropPhotos'),$('filePhotos'),'photo');
+$('btnNew').onclick=function(){call('newDoc',$('newTitle').value).then(function(d){$('newTitle').value='';toast('만들었습니다');loadDocs();window.open(d.edit,'_blank');});};
+$('btnReloadDocs').onclick=loadDocs; $('btnReloadReqs').onclick=loadReqs;
+call('folderUrl').then(function(u){$('folderLink').innerHTML='<a class="btn" href="'+esc(u)+'" target="_blank">드라이브 폴더</a>';});
+call('sheetUrl').then(function(u){$('sheetLink').innerHTML='<a class="btn" href="'+esc(u)+'" target="_blank">요청 기록 시트</a>';});
+loadDocs();
+</script>
+</body>
+</html>
