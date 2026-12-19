@@ -42,6 +42,19 @@ iframe.pv{width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:8px;font-weight:700;display:none;z-index:9}
 .empty{color:var(--sub);padding:30px;text-align:center}
 .hide{display:none}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.kpi span{color:var(--sub);font-size:13px}
+.kpi .warn b{color:#ffb020}
+h3.sec{font-size:16px;margin:22px 0 8px;border-left:4px solid var(--red);padding-left:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{color:var(--sub);font-weight:700;font-size:12px}
+.tbl td.n,.tbl td.d,.tbl th{white-space:nowrap}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .id{font-size:12px;color:var(--sub);word-break:break-all}
+.wrap{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -53,6 +66,7 @@ iframe.pv{width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;
   <button data-tab="docs" class="on">문서</button>
   <button data-tab="photos">사진</button>
   <button data-tab="reqs">수정 요청</button>
+  <button data-tab="flow">업무 흐름</button>
   <a class="btn" style="margin-left:auto" href="https://kjp9204-oss.github.io/doc-workroom/" target="_blank">문서 작업방 메뉴</a>
 </nav>
 <main>
@@ -71,6 +85,10 @@ iframe.pv{width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;
     <p class="meta">사진은 재필님 구글 드라이브 「문서 작업방/사진」에만 저장됩니다(공개 아님). 환자·회원·선수 사진은 올리지 않습니다.</p>
     <div class="grid" id="photoList"><div class="empty">불러오는 중…</div></div>
   </section>
+  <section id="flow" class="hide">
+    <div class="bar"><button class="btn" id="btnReloadFlow">새로고침</button><span class="meta" id="flowBasis"></span><span id="flowLink" style="margin-left:auto"></span></div>
+    <div id="flowBox"><div class="empty">불러오는 중…</div></div>
+  </section>
   <section id="reqs" class="hide">
     <div class="bar"><button class="btn" id="btnReloadReqs">새로고침</button><span class="meta" id="sheetLink"></span></div>
     <div id="reqList"><div class="empty">불러오는 중…</div></div>
@@ -87,8 +105,8 @@ function kb(n){return n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.roun
 
 document.querySelectorAll('nav.tabs button').forEach(function(b){b.onclick=function(){
   document.querySelectorAll('nav.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});
-  ['docs','photos','reqs'].forEach(function(id){$(id).classList.toggle('hide',id!==b.dataset.tab);});
-  if(b.dataset.tab==='photos')loadPhotos(); if(b.dataset.tab==='reqs')loadReqs();
+  ['docs','photos','reqs','flow'].forEach(function(id){$(id).classList.toggle('hide',id!==b.dataset.tab);});
+  if(b.dataset.tab==='photos')loadPhotos(); if(b.dataset.tab==='reqs')loadReqs(); if(b.dataset.tab==='flow')loadFlow();
 };});
 
 function loadDocs(){
@@ -142,7 +160,27 @@ function wireDrop(el,input,kind){
 wireDrop($('dropDocs'),$('fileDocs'),'doc');
 wireDrop($('dropPhotos'),$('filePhotos'),'photo');
 $('btnNew').onclick=function(){call('newDoc',$('newTitle').value).then(function(d){$('newTitle').value='';toast('만들었습니다');loadDocs();window.open(d.edit,'_blank');});};
-$('btnReloadDocs').onclick=loadDocs; $('btnReloadReqs').onclick=loadReqs;
+$('btnReloadDocs').onclick=loadDocs; $('btnReloadReqs').onclick=loadReqs; $('btnReloadFlow').onclick=loadFlow;
+function turnName(n){return n==='재필님'?'재필님 (완성본 확인)':n;}
+function loadFlow(){
+  $('flowBox').innerHTML='<div class="empty">업무보드에서 읽는 중…</div>';
+  return call('workflow').then(function(f){
+    $('flowBasis').textContent=(f.basis||'')+' · 읽은 시각 '+f.readAt;
+    $('flowLink').innerHTML='<a class="btn" href="'+esc(f.url)+'" target="_blank">업무보드에서 보기</a>';
+    var warn={'멈춘 업무(3일+)':1,'확인 필요':1};
+    var h='<div class="kpi">'+f.summary.map(function(s){return '<div class="'+(warn[s.label]?'warn':'')+'"><b>'+esc(s.value)+'</b><span>'+esc(s.label)+'</span></div>';}).join('')+'</div>';
+    if(f.turns.length){
+      var cols=f.turns[0].cols.map(function(c){return c.label;});
+      h+='<h3 class="sec">차례별 현황 (열린 업무)</h3><div class="wrap"><table class="tbl"><tr><th>차례</th>'+cols.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'</tr>'+
+        f.turns.map(function(t){return '<tr><td>'+esc(turnName(t.name))+'</td>'+t.cols.map(function(c){return '<td class="n">'+esc(c.value)+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>';
+    }
+    h+='<h3 class="sec">멈춘 업무 — 3일 넘게 수정 없음 ('+f.stalled.length+'건, 오래된 순)</h3>';
+    h+=f.stalled.length?'<div class="wrap"><table class="tbl"><tr><th>멈춘 날</th><th>업무</th><th>차례</th><th>상태</th><th>최근 수정</th></tr>'+
+      f.stalled.map(function(s){return '<tr><td class="n">'+esc(s.days)+'일</td><td>'+esc(s.task)+'<div class="id">'+esc(s.id)+'</div></td><td>'+esc(turnName(s.turn))+'</td><td class="d">'+esc(s.status)+'</td><td class="d">'+esc(s.updated)+'</td></tr>';}).join('')+'</table></div>'
+      :'<div class="empty">멈춘 업무가 없습니다.</div>';
+    $('flowBox').innerHTML=h;
+  });
+}
 call('folderUrl').then(function(u){$('folderLink').innerHTML='<a class="btn" href="'+esc(u)+'" target="_blank">드라이브 폴더</a>';});
 call('sheetUrl').then(function(u){$('sheetLink').innerHTML='<a class="btn" href="'+esc(u)+'" target="_blank">요청 기록 시트</a>';});
 loadDocs();

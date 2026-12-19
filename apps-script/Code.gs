@@ -2,7 +2,7 @@
  * 문서 작업실 (김재필) — Apps Script 웹앱
  * 실행: 나 / 액세스: 나만. 파일은 재필님 구글 드라이브 「문서 작업방」 폴더에만 저장합니다.
  * 폴더: 문서 작업방/문서 · 문서 작업방/사진 · 시트 「문서 작업방 요청 기록」
- * 만든 대화: [집컴] C.C 집컴 11 (2026-12-17)
+ * 만든 대화: [집컴] C.C 집컴 11 (2026-12-17) · 「업무 흐름」 탭: [집컴] C.C 집컴 12 (2026-12-20)
  */
 var ROOT_NAME = '문서 작업방';
 var SHEET_NAME = '문서 작업방 요청 기록';
@@ -147,3 +147,58 @@ function setRequestStatus(row, status) {
 
 function sheetUrl() { return sheet_().getParent().getUrl(); }
 function folderUrl() { return root_().getUrl(); }
+
+/* ===== 업무 흐름 (CML-WORKROOM-FLOW-20261220) =====
+ * 통합 업무보드 「업무전광판」 탭(협업보드에서 자동 계산)을 읽기만 합니다. 시트는 고치지 않습니다.
+ */
+var BOARD_ID = '1t0GvfNH8YQx4B-CS1hc57roOS_pGLbAdz1wuubc8ZXQ';
+var FLOW_TAB = '업무전광판';
+var FLOW_GID = 203247488;
+
+function workflow() {
+  var sh = SpreadsheetApp.openById(BOARD_ID).getSheetByName(FLOW_TAB);
+  if (!sh) throw new Error('업무보드에 「' + FLOW_TAB + '」 탭이 없습니다.');
+  return parseFlow_(sh.getDataRange().getDisplayValues());
+}
+
+function parseFlow_(v) {
+  var cell = function (r, c) { return (v[r] && v[r][c] != null) ? String(v[r][c]).trim() : ''; };
+  var find = function (text, from) {
+    for (var r = from || 0; r < v.length; r++) if (cell(r, 0) === text) return r;
+    return -1;
+  };
+  var findStart = function (prefix, from) {
+    for (var r = from || 0; r < v.length; r++) if (cell(r, 0).indexOf(prefix) === 0) return r;
+    return -1;
+  };
+  var out = { basis: '', summary: [], turns: [], stalled: [],
+    url: 'https://docs.google.com/spreadsheets/d/' + BOARD_ID + '/edit#gid=' + FLOW_GID,
+    readAt: fmt_(new Date()) };
+  for (var r = 0; r < Math.min(v.length, 4); r++) if (cell(r, 0).indexOf('기준') === 0) out.basis = cell(r, 0);
+
+  var s = find('열린 업무');
+  if (s >= 0) {
+    for (var c = 0; c < v[s].length; c++) if (cell(s, c)) out.summary.push({ label: cell(s, c), value: cell(s + 1, c) });
+  }
+
+  var t = findStart('차례별 현황');
+  if (t >= 0 && find('차례', t) >= 0) {
+    var h = find('차례', t), head = [];
+    for (var c2 = 1; c2 < v[h].length; c2++) { if (!cell(h, c2)) break; head.push(cell(h, c2)); }
+    for (var r2 = h + 1; r2 < v.length && cell(r2, 0); r2++) {
+      var row = { name: cell(r2, 0), cols: [] };
+      for (var k = 0; k < head.length; k++) row.cols.push({ label: head[k], value: cell(r2, k + 1) });
+      out.turns.push(row);
+    }
+  }
+
+  var m = findStart('멈춘 업무');
+  var mh = m >= 0 ? find('업무 ID', m) : -1;
+  if (mh >= 0) {
+    for (var r3 = mh + 1; r3 < v.length && cell(r3, 0); r3++) {
+      out.stalled.push({ id: cell(r3, 0), turn: cell(r3, 1), status: cell(r3, 2),
+        task: cell(r3, 3), updated: cell(r3, 4), days: cell(r3, 5) });
+    }
+  }
+  return out;
+}
