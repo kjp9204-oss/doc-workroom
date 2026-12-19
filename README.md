@@ -6,7 +6,7 @@
 | 메뉴 | 연결 | 상태 |
 |---|---|---|
 | 블로그 작업실 | 작업실 웹앱(구글 로그인) · [blog-workroom](https://github.com/kjp9204-oss/blog-workroom) | 사용 중 |
-| 개인 차트 | 웹앱(재필님 계정만) · [jaepil-chart](https://github.com/kjp9204-oss/jaepil-chart) | 웹앱 주소 받는 중 |
+| 개인 차트 | 웹앱(재필님 계정만) · [jaepil-chart](https://github.com/kjp9204-oss/jaepil-chart) | 사용 중 (웹앱 v10, 주소는 업무보드 S120) |
 | 차트 대시보드 | [jaepil-chart-dashboard](https://github.com/kjp9204-oss/jaepil-chart-dashboard) | 가상 화면만, 개인 차트와 연결 전 |
 | 문서 작업실 | 웹앱(재필님 계정만) · `apps-script/` | 사용 중 (2026-12-19 배포 버전 1) |
 
